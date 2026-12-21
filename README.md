@@ -37,11 +37,12 @@ Le format exact de chaque octet est décrit dans le [contrat CAN commun](Documen
 
 ## Ce que j'ai réalisé
 
-J'étais responsable de la **carte 2, celle des capteurs d'environnement** :
+Nous avons travaillé ensemble sur tout le système. J'ai pris en charge la **carte 2 (capteurs d'environnement)** et la **communication sur le bus CAN**, et j'ai participé au développement des cartes 1 et 3 avec mes coéquipiers.
 
-- développement et adaptation des **drivers I²C** du LPS22HB, du HTS221 (lecture de ses coefficients de calibration) et du VL6180X ;
-- **envoi des mesures sur le bus CAN** et échange avec les deux autres cartes : les trois grandeurs tiennent dans une seule trame de 8 octets, avec des drapeaux d'invalidité pour qu'une valeur absente ne soit jamais prise pour une vraie mesure ;
-- définition des **interfaces communes** entre les cartes : identifiants CAN, format des messages, unités, cadences.
+- **Carte 2** : développement et adaptation des drivers I²C du LPS22HB (pression), du HTS221 (humidité, température, lecture de ses coefficients de calibration) et du VL6180X (luminosité ou distance).
+- **Communication CAN** : configuration du contrôleur CAN des STM32 à 500 kbit/s, filtres de réception, envoi et réception des trames entre les trois cartes et le PC, gestion des données absentes ou invalides avec des drapeaux dans les trames.
+- **Contrat d'interface commun** : identifiants CAN, format de chaque octet, unités et cadences, pour que toutes les cartes et l'IHM se comprennent.
+- **Cartes 1 et 3** : aide à l'intégration de l'anémomètre et du moteur Dynamixel, puis de la centrale inertielle MPU9250, et tests de l'ensemble sur le banc avec l'adaptateur PCAN-USB.
 
 ## Ce que j'en retiens
 
