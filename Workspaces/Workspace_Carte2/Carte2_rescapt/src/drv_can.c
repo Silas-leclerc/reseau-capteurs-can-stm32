@@ -1,0 +1,329 @@
+/*
+ * can_bus.c
+ *
+ *  Created on: 10 sept. 2015
+ *      Author: kerhoas
+ */
+
+#include "drv_can.h"
+
+#pragma GCC optimize ("O0")
+
+extern void (*rxCompleteCallback) (void);
+CAN_HandleTypeDef    CanHandle;
+CanRxMsgTypeDef     canRxMsg;
+CanTxMsgTypeDef     canTxMsg;
+
+extern void can_callback(void);
+
+//===========================================================================
+// INIT CAN
+//===========================================================================
+void can_Init()
+{
+	CanHandle.Instance = CAN1;
+	CanHandle.pTxMsg = &canTxMsg;
+	CanHandle.pRxMsg = &canRxMsg;
+
+	CanHandle.Init.TTCM = DISABLE;
+	CanHandle.Init.ABOM = ENABLE;
+	CanHandle.Init.AWUM = DISABLE;
+	CanHandle.Init.NART = ENABLE;
+	CanHandle.Init.RFLM = DISABLE;
+	CanHandle.Init.TXFP = DISABLE;
+	CanHandle.Init.Mode = CAN_MODE_NORMAL;
+
+	// 125kbps bit rate (default)
+	// APB1 peripheral clock = 36000000Hz
+	CanHandle.Init.Prescaler = 18;      // number of time quanta = 36000000/18/125000 = 16
+	CanHandle.Init.SJW = CAN_SJW_1TQ;
+	CanHandle.Init.BS1 = CAN_BS1_11TQ;  // sample point at (1 + 11) / 16 * 100 = 75%
+	CanHandle.Init.BS2 = CAN_BS2_4TQ;
+
+	HAL_CAN_Init(&CanHandle);
+	can_IrqSet(can_callback);
+	
+//	can_Filter(0, 0, CANAny, 0);
+}
+
+//===========================================================================
+int can_SetFreq(int hz) {
+
+    HAL_NVIC_DisableIRQ(USB_LP_CAN1_RX0_IRQn);
+    // APB1 peripheral clock = 36000000Hz
+    switch(hz) {
+    case 1000000:
+        // 1000kbps bit rate
+        CanHandle.Init.Prescaler = 3;//3;      // number of time quanta = 36000000/3/1000000 = 12
+        CanHandle.Init.SJW = CAN_SJW_1TQ;
+        CanHandle.Init.BS1 = CAN_BS1_8TQ;  // sample point at: (1 + 8) / 12 * 100 = 75%
+        CanHandle.Init.BS2 = CAN_BS2_3TQ;
+        break;
+    case 500000:
+        // 500kbps bit rate
+        CanHandle.Init.Prescaler = 6;      // number of time quanta = 36000000/6/500000 = 12
+        CanHandle.Init.SJW = CAN_SJW_1TQ;
+        CanHandle.Init.BS1 = CAN_BS1_8TQ;  // sample point at: (1 + 8) / 12 * 100 = 75%
+        CanHandle.Init.BS2 = CAN_BS2_3TQ;
+        break;
+    case 250000:
+        // 250kbps
+        CanHandle.Init.Prescaler = 9;      // number of time quanta = 36000000/9/250000 = 16
+        CanHandle.Init.SJW = CAN_SJW_1TQ;
+        CanHandle.Init.BS1 = CAN_BS1_11TQ; // sample point at: (1 + 11) / 16 * 100 = 75%
+        CanHandle.Init.BS2 = CAN_BS2_4TQ;
+        break;
+    case 125000:
+        // 125kbps
+        CanHandle.Init.Prescaler = 18;     // number of time quanta = 36000000/18/125000 = 16
+        CanHandle.Init.SJW = CAN_SJW_1TQ;
+        CanHandle.Init.BS1 = CAN_BS1_11TQ; // sample point at: (1 + 11) / 16 * 100 = 75%
+        CanHandle.Init.BS2 = CAN_BS2_4TQ;
+        break;
+    default:
+        // 125kbps (default)
+        CanHandle.Init.Prescaler = 18;     // number of time quanta = 36000000/18/125000 = 16
+        CanHandle.Init.SJW = CAN_SJW_1TQ;
+        CanHandle.Init.BS1 = CAN_BS1_11TQ; // sample point at: (1 + 11) / 16 * 100 = 75%
+        CanHandle.Init.BS2 = CAN_BS2_4TQ;
+    }
+
+    HAL_CAN_Init(&CanHandle);
+    HAL_NVIC_EnableIRQ(USB_LP_CAN1_RX0_IRQn);
+
+    return 1;
+}
+//===========================================================================
+
+void can_IrqInit(void)
+{
+	HAL_CAN_Receive_IT(&CanHandle, CAN_FIFO0);
+}
+
+//===========================================================================
+void can_IrqFree()
+{
+    rxCompleteCallback = NULL;
+}
+//===========================================================================
+void can_IrqSet(void (*fptr) (void))
+{
+    rxCompleteCallback = fptr;
+}
+//===========================================================================
+int can_Write(CAN_Message msg)
+{ return can_WriteTimeout(&msg, 10)==HAL_OK; }
+//===========================================================================
+/* Envoi borne pour la boucle principale (jamais depuis une ISR).
+ * Retour HAL_OK uniquement apres transmission confirmee par la HAL.
+ * Aucun changement de l'API historique can_Write utilisee par les autres cartes.
+ * Les appels TX doivent etre serialises : ne pas emettre depuis le callback RX.
+ */
+HAL_StatusTypeDef can_WriteTimeout(const CAN_Message *msg, uint32_t timeout_ms)
+{
+    unsigned int i;
+    uint32_t mailbox, abort_mask;
+    HAL_StatusTypeDef status;
+    if (msg == NULL || msg->len > 8 || timeout_ms == 0 || timeout_ms > 1000)
+        return HAL_ERROR;
+    if ((msg->format != CANStandard && msg->format != CANExtended) ||
+        (msg->type != CANData && msg->type != CANRemote))
+        return HAL_ERROR;
+    if ((msg->format == CANStandard && msg->id > 0x7FFu) ||
+        (msg->format == CANExtended && msg->id > 0x1FFFFFFFu))
+        return HAL_ERROR;
+    if (CanHandle.Instance != CAN1 || CanHandle.pTxMsg == NULL)
+        return HAL_ERROR;
+    if (CanHandle.Lock == HAL_LOCKED)
+        return HAL_BUSY;
+
+    if (CanHandle.Instance->ESR & CAN_ESR_BOFF) return HAL_ERROR;
+    if (CanHandle.Instance->TSR & CAN_TSR_TME0) { mailbox = 0; abort_mask = CAN_TSR_ABRQ0; }
+    else if (CanHandle.Instance->TSR & CAN_TSR_TME1) { mailbox = 1; abort_mask = CAN_TSR_ABRQ1; }
+    else if (CanHandle.Instance->TSR & CAN_TSR_TME2) { mailbox = 2; abort_mask = CAN_TSR_ABRQ2; }
+    else return HAL_BUSY;
+    /* Effacer la completion precedente sans toucher aux autres boites. */
+    CanHandle.Instance->TSR = CAN_TSR_RQCP0 << (8u * mailbox);
+
+    CanHandle.pTxMsg->StdId = msg->format == CANStandard ? msg->id : 0;
+    CanHandle.pTxMsg->ExtId = msg->format == CANExtended ? msg->id : 0;
+    CanHandle.pTxMsg->IDE = msg->format == CANStandard ? CAN_ID_STD : CAN_ID_EXT;
+    CanHandle.pTxMsg->RTR = msg->type == CANData ? CAN_RTR_DATA : CAN_RTR_REMOTE;
+    CanHandle.pTxMsg->DLC = msg->len;
+    for (i = 0; i < 8; ++i)
+        CanHandle.pTxMsg->Data[i] = (msg->type == CANData && i < msg->len) ? msg->data[i] : 0;
+    status = HAL_CAN_Transmit(&CanHandle, timeout_ms);
+    if (status != HAL_OK) {
+        /* La HAL fournie ne supprime pas la requete en cas de timeout. */
+        CanHandle.Instance->TSR = abort_mask;
+    }
+    return status;
+}
+//===========================================================================
+int can_Read(CAN_Message* msg)
+{
+	int i=0;
+
+    msg->id = CanHandle.pRxMsg->IDE == CAN_ID_STD ? CanHandle.pRxMsg->StdId : CanHandle.pRxMsg->ExtId;
+    msg->type = CanHandle.pRxMsg->RTR == CAN_RTR_DATA ? CANData : CANRemote;
+    msg->format = CanHandle.pRxMsg->IDE == CAN_ID_STD ? CANStandard : CANExtended;
+    msg->len = CanHandle.pRxMsg->DLC;
+    if(msg->len>8) { msg->len=0;return 0; }
+    for(i = 0; i < msg->len; i++)
+        msg->data[i] = CanHandle.pRxMsg->Data[i];
+
+    return msg->len;
+}
+//===========================================================================
+int can_Mode(CanMode mode)
+{
+    switch(mode) {
+    case MODE_RESET:
+        return HAL_ERROR;
+
+    case MODE_NORMAL:
+        CanHandle.Init.Mode = CAN_MODE_NORMAL;
+        break;
+
+    case MODE_SILENT:
+        CanHandle.Init.Mode = CAN_MODE_SILENT;
+        break;
+
+    case MODE_TEST_GLOBAL:
+        CanHandle.Init.Mode = CAN_MODE_LOOPBACK;
+        break;
+
+    case MODE_TEST_LOCAL:
+        CanHandle.Init.Mode = CAN_MODE_LOOPBACK;
+        break;
+
+    case MODE_TEST_SILENT:
+        CanHandle.Init.Mode = CAN_MODE_SILENT_LOOPBACK;
+        break;
+    }
+
+    return HAL_CAN_Init(&CanHandle);
+}
+//===========================================================================
+int can_Filter_list(uint32_t id1_id2, uint32_t id3_id4, CANFormat format /*=CANAny*/, int32_t handle /*=0*/ )
+{
+    CAN_FilterConfTypeDef   sFilterConfig;
+
+    sFilterConfig.FilterNumber = handle;
+    sFilterConfig.FilterMode = CAN_FILTERMODE_IDLIST;  // CAN_FILTERMODE_IDMASK
+    
+    sFilterConfig.FilterScale = CAN_FILTERSCALE_16BIT; // CAN_FILTERSCALE_32BIT
+    sFilterConfig.FilterIdHigh = (((id1_id2) >> 16) & 0xFFFF);
+    sFilterConfig.FilterIdLow = ((id1_id2) & 0xFFFF);
+    sFilterConfig.FilterMaskIdHigh = (((id3_id4) >> 16) & 0xFFFF);
+    sFilterConfig.FilterMaskIdLow = ((id3_id4) & 0xFFFF);
+    sFilterConfig.FilterFIFOAssignment = 0;
+    sFilterConfig.FilterActivation = ENABLE;
+    sFilterConfig.BankNumber = 14;
+    HAL_CAN_ConfigFilter(&CanHandle, &sFilterConfig);
+
+    return 1;
+}
+
+//===========================================================================
+int can_Filter_disable()
+{
+    CAN_FilterConfTypeDef   sFilterConfig;
+
+    sFilterConfig.FilterNumber = 0;
+    sFilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;
+
+    sFilterConfig.FilterScale = CAN_FILTERSCALE_32BIT;
+    sFilterConfig.FilterIdHigh = 0;
+    sFilterConfig.FilterIdLow = 0;
+    sFilterConfig.FilterMaskIdHigh = 0;
+    sFilterConfig.FilterMaskIdLow = 0;
+    sFilterConfig.FilterFIFOAssignment = 0;
+    sFilterConfig.FilterActivation = ENABLE;
+    sFilterConfig.BankNumber = 14;
+    HAL_CAN_ConfigFilter(&CanHandle, &sFilterConfig);
+
+    return 1;
+}
+
+
+//===========================================================================
+void can_Reset()
+{
+    __HAL_CAN_RESET_HANDLE_STATE(&CanHandle);
+}
+//===========================================================================
+unsigned char can_Rderror()
+{
+    return HAL_CAN_GetError(&CanHandle);
+}
+//===========================================================================
+unsigned char can_Tderror()
+{
+    return HAL_CAN_GetError(&CanHandle);
+}
+//===========================================================================
+
+void HAL_CAN_RxCpltCallback(CAN_HandleTypeDef* CanHandle)
+{
+    if (rxCompleteCallback != NULL)
+        rxCompleteCallback();
+
+    if (CanHandle->State == HAL_CAN_STATE_BUSY_TX)
+        CanHandle->State = HAL_CAN_STATE_BUSY_TX_RX;
+    else {
+        CanHandle->State = HAL_CAN_STATE_BUSY_RX;
+
+        /* Set CAN error code to none */
+        CanHandle->ErrorCode = HAL_CAN_ERROR_NONE;
+
+        /* Enable Error warning Interrupt */
+        __HAL_CAN_ENABLE_IT(CanHandle, CAN_IT_EWG);
+
+        /* Enable Error passive Interrupt */
+        __HAL_CAN_ENABLE_IT(CanHandle, CAN_IT_EPV);
+
+        /* Enable Bus-off Interrupt */
+        __HAL_CAN_ENABLE_IT(CanHandle, CAN_IT_BOF);
+
+        /* Enable Last error code Interrupt */
+        __HAL_CAN_ENABLE_IT(CanHandle, CAN_IT_LEC);
+
+        /* Enable Error Interrupt */
+        __HAL_CAN_ENABLE_IT(CanHandle, CAN_IT_ERR);
+    }
+
+    // Enable FIFO 0 message pending Interrupt
+    __HAL_CAN_ENABLE_IT(CanHandle, CAN_IT_FMP0);
+}
+
+/* Variante IMU: emission seule, pas de callback RX qui reemettrait 0x55.
+ * Init au demarrage; ABOM permet le retour apres bus-off.
+ * NART evite de repeter une vieille mesure sans fin en absence d'ACK. */
+HAL_StatusTypeDef can_TelemetryInit(void)
+{
+    HAL_NVIC_DisableIRQ(USB_LP_CAN1_RX0_IRQn);
+    rxCompleteCallback = NULL;
+    if (HAL_RCC_GetPCLK1Freq() != 36000000u || CAN_BAUDRATE != 500000)
+        return HAL_ERROR;
+    CanHandle.Instance = CAN1;
+    CanHandle.pTxMsg = &canTxMsg;
+    CanHandle.pRxMsg = &canRxMsg;
+    CanHandle.Init.TTCM = DISABLE;
+    CanHandle.Init.ABOM = ENABLE;
+    CanHandle.Init.AWUM = DISABLE;
+    CanHandle.Init.NART = ENABLE;
+    CanHandle.Init.RFLM = DISABLE;
+    CanHandle.Init.TXFP = DISABLE;
+    CanHandle.Init.Mode = CAN_MODE_NORMAL;
+    CanHandle.Init.Prescaler = 6;
+    CanHandle.Init.SJW = CAN_SJW_1TQ;
+    CanHandle.Init.BS1 = CAN_BS1_8TQ;
+    CanHandle.Init.BS2 = CAN_BS2_3TQ;
+    return HAL_CAN_Init(&CanHandle);
+}
+
+uint32_t can_TelemetryError(void)
+{
+    return CanHandle.Instance == CAN1 ? CanHandle.Instance->ESR : 0;
+}
