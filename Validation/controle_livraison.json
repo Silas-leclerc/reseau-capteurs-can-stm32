@@ -1,0 +1,49 @@
+{
+  "sources_identical": 642,
+  "python_syntax": "passed",
+  "cubeide_xml": "passed",
+  "markdown_links": "passed",
+  "qt_vl_sync": "passed",
+  "hardware_end_to_end": false,
+  "qt_demo_opengl": "passed",
+  "c_vl_control": "passed",
+  "protocol_examples": "passed",
+  "date": "2026-10-10",
+  "arm_builds": {
+    "Carte1": "passed",
+    "Carte2": "passed",
+    "Carte3": "passed"
+  },
+  "powershell_launchers": "passed",
+  "python_dependencies": {
+    "PySide6": "6.11.2",
+    "PyOpenGL": "3.1.10",
+    "python-can": "4.6.1"
+  },
+  "firmwares": {
+    "Workspaces/Workspace_Carte1/Firmware/rescapt.bin": {
+      "bytes": 14316,
+      "sha256": "b476c1802ee8fee53ce2a9eb161bc01c325b572264bcc78ebf2054bb15f55912"
+    },
+    "Workspaces/Workspace_Carte1/Firmware/rescapt.elf": {
+      "bytes": 315484,
+      "sha256": "b7e52532ee2577367f2383e079ee2481a06daf3974875f8eda9db411188b970f"
+    },
+    "Workspaces/Workspace_Carte2/Firmware/rescapt.bin": {
+      "bytes": 30928,
+      "sha256": "3a595915336df4c5c25f51be322a5997bd3702d6cfb441b0695f8bf963a2b74c"
+    },
+    "Workspaces/Workspace_Carte2/Firmware/rescapt.elf": {
+      "bytes": 433384,
+      "sha256": "374a60f420f2c12e51888a810f5cd8e65eb4563fdb924c66562cd258a26dc180"
+    },
+    "Workspaces/Workspace_Carte3/Firmware/rescapt.bin": {
+      "bytes": 26988,
+      "sha256": "355641065602b8aa07386af84da03789a629653031faa3a13ea3854cadcd7c3c"
+    },
+    "Workspaces/Workspace_Carte3/Firmware/rescapt.elf": {
+      "bytes": 372716,
+      "sha256": "c6347728f8a3d41ee6e4b30186a1fbd66a45114bf535d204e19e131b2f51ae67"
+    }
+  }
+}

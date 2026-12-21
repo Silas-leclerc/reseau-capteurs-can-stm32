@@ -1,0 +1,187 @@
+src\anemo.c
+
+src\drv_can.c
+
+src\drv_i2c.c
+
+src\drv_spi.c
+
+src\drv_uart.c
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\drv_uart.c: In function 'term_printf':
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\drv_uart.c:146:13: warning: unused variable 'first' [-Wunused-variable]
+  146 |         int first=0;
+      |             ^~~~~
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\drv_uart.c:139:22: warning: unused variable 'u' [-Wunused-variable]
+  139 |         unsigned int u;
+      |                      ^
+
+src\dynamixel.c
+
+src\madgwick.c
+
+src\main.c
+
+src\mpu9250.c
+
+src\mpu9250_can.c
+
+src\mpu9250_can_codec.c
+
+src\stm32f1xx_hal_msp.c
+
+src\stm32f1xx_it.c
+
+src\syscalls.c
+
+src\system_stm32f1xx.c
+
+src\systemClock.c
+
+src\tickTimer.c
+
+src\util.c
+
+src\vl6180x\vl6180x_api.c
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\vl6180x\vl6180x_api.c: In function 'VL6180x_RangeIgnoreSetEnable':
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\vl6180x\vl6180x_api.c:1598:16: warning: 'status' may be used uninitialized [-Wmaybe-uninitialized]
+ 1598 |         return status;
+      |                ^~~~~~
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\vl6180x\vl6180x_api.c:1588:13: note: 'status' was declared here
+ 1588 |         int status;
+      |             ^~~~~~
+
+src\vl6180x\vl6180x_lib.c
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\vl6180x\vl6180x_lib.c: In function 'AlsState':
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\vl6180x\vl6180x_lib.c:108:38: warning: '%02d' directive writing 2 bytes into a region of size between 0 and 7 [-Wformat-overflow=]
+  108 |                 sprintf(buffer, "L%d.%02d", (int) Als.lux / 1000, (int) (Als.lux % 1000) / 10); /* show LX.YY  X k Lux 2 digit*/
+      |                                      ^~~~
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\vl6180x\vl6180x_lib.c:108:33: note: directive argument in the range [0, 99]
+  108 |                 sprintf(buffer, "L%d.%02d", (int) Als.lux / 1000, (int) (Als.lux % 1000) / 10); /* show LX.YY  X k Lux 2 digit*/
+      |                                 ^~~~~~~~~~
+C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Carte3_rescapt\src\vl6180x\vl6180x_lib.c:108:17: note: 'sprintf' output between 6 and 13 bytes into a destination of size 10
+  108 |                 sprintf(buffer, "L%d.%02d", (int) Als.lux / 1000, (int) (Als.lux % 1000) / 10); /* show LX.YY  X k Lux 2 digit*/
+      |                 ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+src\vl6180x\x-nucleo-6180xa1.c
+
+Utilities\STM32F1xx_Nucleo\stm32f1xx_nucleo.c
+
+HAL_Driver\Src\stm32f1xx_hal.c
+
+HAL_Driver\Src\stm32f1xx_hal_adc.c
+
+HAL_Driver\Src\stm32f1xx_hal_adc_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_can.c
+
+HAL_Driver\Src\stm32f1xx_hal_cec.c
+
+HAL_Driver\Src\stm32f1xx_hal_cortex.c
+
+HAL_Driver\Src\stm32f1xx_hal_crc.c
+
+HAL_Driver\Src\stm32f1xx_hal_dac.c
+
+HAL_Driver\Src\stm32f1xx_hal_dac_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_dma.c
+
+HAL_Driver\Src\stm32f1xx_hal_eth.c
+
+HAL_Driver\Src\stm32f1xx_hal_flash.c
+
+HAL_Driver\Src\stm32f1xx_hal_flash_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_gpio.c
+
+HAL_Driver\Src\stm32f1xx_hal_gpio_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_hcd.c
+
+HAL_Driver\Src\stm32f1xx_hal_i2c.c
+
+HAL_Driver\Src\stm32f1xx_hal_i2s.c
+
+HAL_Driver\Src\stm32f1xx_hal_irda.c
+
+HAL_Driver\Src\stm32f1xx_hal_iwdg.c
+
+HAL_Driver\Src\stm32f1xx_hal_mmc.c
+
+HAL_Driver\Src\stm32f1xx_hal_nand.c
+
+HAL_Driver\Src\stm32f1xx_hal_nor.c
+
+HAL_Driver\Src\stm32f1xx_hal_pccard.c
+
+HAL_Driver\Src\stm32f1xx_hal_pcd.c
+
+HAL_Driver\Src\stm32f1xx_hal_pcd_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_pwr.c
+
+HAL_Driver\Src\stm32f1xx_hal_rcc.c
+
+HAL_Driver\Src\stm32f1xx_hal_rcc_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_rtc.c
+
+HAL_Driver\Src\stm32f1xx_hal_rtc_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_sd.c
+
+HAL_Driver\Src\stm32f1xx_hal_smartcard.c
+
+HAL_Driver\Src\stm32f1xx_hal_spi.c
+
+HAL_Driver\Src\stm32f1xx_hal_spi_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_sram.c
+
+HAL_Driver\Src\stm32f1xx_hal_tim.c
+
+HAL_Driver\Src\stm32f1xx_hal_tim_ex.c
+
+HAL_Driver\Src\stm32f1xx_hal_uart.c
+
+HAL_Driver\Src\stm32f1xx_hal_usart.c
+
+HAL_Driver\Src\stm32f1xx_hal_wwdg.c
+
+HAL_Driver\Src\stm32f1xx_ll_adc.c
+
+HAL_Driver\Src\stm32f1xx_ll_crc.c
+
+HAL_Driver\Src\stm32f1xx_ll_dac.c
+
+HAL_Driver\Src\stm32f1xx_ll_dma.c
+
+HAL_Driver\Src\stm32f1xx_ll_exti.c
+
+HAL_Driver\Src\stm32f1xx_ll_fsmc.c
+
+HAL_Driver\Src\stm32f1xx_ll_gpio.c
+
+HAL_Driver\Src\stm32f1xx_ll_i2c.c
+
+HAL_Driver\Src\stm32f1xx_ll_pwr.c
+
+HAL_Driver\Src\stm32f1xx_ll_rcc.c
+
+HAL_Driver\Src\stm32f1xx_ll_rtc.c
+
+HAL_Driver\Src\stm32f1xx_ll_sdmmc.c
+
+HAL_Driver\Src\stm32f1xx_ll_spi.c
+
+HAL_Driver\Src\stm32f1xx_ll_tim.c
+
+HAL_Driver\Src\stm32f1xx_ll_usart.c
+
+HAL_Driver\Src\stm32f1xx_ll_usb.c
+
+HAL_Driver\Src\stm32f1xx_ll_utils.c
+
+startup\startup_stm32f103xb.s
+
+C:/ST/STM32CubeIDE_2.0.0/STM32CubeIDE/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.13.3.rel1.win32_1.0.100.202509120712/tools/bin/../lib/gcc/arm-none-eabi/13.3.1/../../../../arm-none-eabi/bin/ld.exe: warning: C:\Users\Hp\OneDrive\Desktop\Projet CAPTEUR\Version final projet\Workspaces\Workspace_Carte3\Firmware\rescapt.elf has a LOAD segment with RWX permissions
